@@ -113,11 +113,16 @@ data "aws_iam_policy_document" "github_trust" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # Only workflows from this one repository may assume the role.
+        # Only workflows from this one repository may assume the role.
+    # GitHub sends the repository either as "owner/repo" or, in its newer
+    # format, with numeric IDs: "owner@123/repo@456". Both are accepted.
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:*"]
+      values = [
+        "repo:${var.github_repo}:*",
+        "repo:${split("/", var.github_repo)[0]}@*/${split("/", var.github_repo)[1]}@*:*",
+      ]
     }
   }
 }
