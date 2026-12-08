@@ -3,9 +3,10 @@ FROM nginx:1.27-alpine
 
 # Replace the default site with ours.
 RUN rm -f /etc/nginx/conf.d/default.conf
-COPY nginx.conf /etc/nginx/conf.d/site.conf
-COPY index.html 404.html style.css app.js theme-init.js favicon.svg deployments.json /usr/share/nginx/html/
-COPY fonts /usr/share/nginx/html/fonts
+# Copy every file in this folder, so any static site placed here is served
+# (Dockerfile and .dockerignore are excluded by .dockerignore).
+COPY . /usr/share/nginx/html/
+RUN mv /usr/share/nginx/html/nginx.conf /etc/nginx/conf.d/site.conf
 
 EXPOSE 80
 
